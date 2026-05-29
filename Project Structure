@@ -1,0 +1,8 @@
+## Project Structure
+
+├── api.py
+├── train_model.py
+├── predict.py
+├── confusion_matrix.py
+├── index.html
+└── .gitignore
