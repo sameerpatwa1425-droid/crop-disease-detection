@@ -1,0 +1,17 @@
+# Dataset
+Dataset/
+
+# Trained model
+crop_model.h5
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Virtual environments
+venv/
+env/
+.conda/
+
+# VS Code
+.vscode/

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Crop Disease Detection</title>
+
+    <style>
+
+        body{
+            margin:0;
+            padding:0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #56ab2f, #a8e063);
+            height:100vh;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+        }
+
+        .container{
+            background:white;
+            width:450px;
+            padding:30px;
+            border-radius:20px;
+            text-align:center;
+            box-shadow:0px 0px 20px rgba(0,0,0,0.2);
+        }
+
+        h1{
+            color:#2e7d32;
+            margin-bottom:20px;
+        }
+
+        input[type="file"]{
+            margin:20px 0;
+        }
+
+        button{
+            padding:12px 25px;
+            border:none;
+            background:#2e7d32;
+            color:white;
+            border-radius:10px;
+            cursor:pointer;
+            font-size:16px;
+            transition:0.3s;
+        }
+
+        button:hover{
+            background:#1b5e20;
+        }
+
+        #preview{
+            width:250px;
+            height:250px;
+            object-fit:cover;
+            border-radius:15px;
+            margin-top:20px;
+            display:none;
+            border:3px solid #2e7d32;
+        }
+
+        #result{
+            margin-top:25px;
+            font-size:20px;
+            font-weight:bold;
+            color:#333;
+        }
+
+        .confidence-container{
+            width:100%;
+            background:#ddd;
+            border-radius:10px;
+            margin-top:15px;
+            overflow:hidden;
+            display:none;
+        }
+
+        .confidence-bar{
+            height:25px;
+            width:0%;
+            background:#4caf50;
+            text-align:center;
+            color:white;
+            line-height:25px;
+            transition:1s;
+        }
+
+        .loading{
+            margin-top:15px;
+            font-size:18px;
+            color:#2e7d32;
+            display:none;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>🌱 AI Crop Disease Detection</h1>
+
+        <input type="file" id="imageInput" accept="image/*">
+
+        <br>
+
+        <img id="preview">
+
+        <br><br>
+
+        <button onclick="predictDisease()">Predict Disease</button>
+
+        <div class="loading" id="loading">
+            Predicting...
+        </div>
+
+        <div id="result"></div>
+
+        <div class="confidence-container" id="confidenceContainer">
+
+            <div class="confidence-bar" id="confidenceBar"></div>
+
+        </div>
+
+    </div>
+
+<script>
+
+    const imageInput = document.getElementById("imageInput");
+    const preview = document.getElementById("preview");
+
+    imageInput.addEventListener("change", function(){
+
+        const file = imageInput.files[0];
+
+        if(file){
+
+            preview.src = URL.createObjectURL(file);
+
+            preview.style.display = "block";
+        }
+    });
+
+    async function predictDisease(){
+
+        const resultDiv = document.getElementById("result");
+
+        const loading = document.getElementById("loading");
+
+        const confidenceContainer =
+            document.getElementById("confidenceContainer");
+
+        const confidenceBar =
+            document.getElementById("confidenceBar");
+
+        const file = imageInput.files[0];
+
+        if(!file){
+
+            alert("Please upload an image.");
+
+            return;
+        }
+
+        loading.style.display = "block";
+
+        resultDiv.innerHTML = "";
+
+        confidenceContainer.style.display = "none";
+
+        const formData = new FormData();
+
+        formData.append("file", file);
+
+        try{
+
+            const response = await fetch(
+                "http://127.0.0.1:8000/predict",
+                {
+                    method:"POST",
+                    body:formData
+                }
+            );
+
+            const data = await response.json();
+
+            loading.style.display = "none";
+
+            resultDiv.innerHTML = `
+                🌿 Prediction: ${data.prediction}
+                <br><br>
+                📊 Confidence: ${Number(data.confidence).toFixed(2)}%
+            `;
+
+            confidenceContainer.style.display = "block";
+
+            confidenceBar.style.width =
+                `${Number(data.confidence).toFixed(2)}%`;
+
+            confidenceBar.innerHTML =
+                `${Number(data.confidence).toFixed(2)}%`;
+
+        }
+
+        catch(error){
+
+            loading.style.display = "none";
+
+            resultDiv.innerHTML =
+                "❌ Error while predicting.";
+
+            console.error(error);
+        }
+    }
+
+</script>
+
+</body>
+
+</html>
